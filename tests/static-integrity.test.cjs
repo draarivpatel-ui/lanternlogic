@@ -114,4 +114,15 @@ test('static markup, aria references, assets, print rules, focus rules, and offl
     .join('\n') + '\n' + htmlFiles.map((file) => inlineStyles(fs.readFileSync(file, 'utf8'))).join('\n');
   assert.match(cssText, /@media\s+print\b/i, 'missing print stylesheet');
   assert.match(cssText, /:focus-visible\b/, 'missing keyboard focus-visible rule');
+
+  for (const file of htmlFiles) {
+    const rel = path.relative(ROOT, file);
+    const html = fs.readFileSync(file, 'utf8');
+    const csp = (html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/) || [])[1] || '';
+    assert.match(csp, /default-src 'none'/, `${rel}: CSP denies unspecified resource types`);
+    assert.match(csp, /script-src 'self' file:/, `${rel}: CSP permits only local scripts`);
+    assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/, `${rel}: CSP does not allow inline scripts`);
+    assert.match(csp, /object-src 'none'/, `${rel}: CSP blocks object embeds`);
+    assert.match(csp, /base-uri 'none'/, `${rel}: CSP blocks base URL rewriting`);
+  }
 });
