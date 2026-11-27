@@ -520,7 +520,7 @@ test('a digest from another payload fails on this one', () => {
   assert.equal(Lab.verifyProof(forged).ok, false);
 });
 
-test('stableStringify sorts keys and handles the odd cases', () => {
+test('stableStringify sorts keys, handles odd cases, and bounds hostile depth', () => {
   assert.equal(Lab.stableStringify({ b: 1, a: 2 }), '{"a":2,"b":1}');
   assert.equal(Lab.stableStringify({ a: { d: [3, 2], c: 1 } }), '{"a":{"c":1,"d":[3,2]}}');
   assert.equal(Lab.stableStringify([1, 'x', null]), '[1,"x",null]');
@@ -528,6 +528,20 @@ test('stableStringify sorts keys and handles the odd cases', () => {
   assert.equal(Lab.stableStringify(-0), '0');
   assert.equal(Lab.stableStringify({}), '{}');
   assert.equal(Lab.stableStringify('s'), '"s"');
+
+  const cyclic = {};
+  cyclic.self = cyclic;
+  assert.throws(() => Lab.stableStringify(cyclic), /too deeply nested/);
+
+  let nested = '0';
+  for (let i = 0; i < 5000; i++) nested = '{"a":' + nested + '}';
+  const hostile = JSON.parse(nested);
+  hostile.tool = 'lanternlogic-level-proof';
+  hostile.format = 1;
+  hostile.sha256 = '0'.repeat(64);
+  const verdict = Lab.verifyProof(hostile);
+  assert.equal(verdict.ok, false);
+  assert.match(verdict.reason, /too deeply nested/);
 });
 
 test('markdown export is a table with the digest in the footer', () => {

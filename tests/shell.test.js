@@ -122,11 +122,11 @@ if (!process.env[NOTES_PROBE_ENV]) {
     assert.ok(totalMatch, 'the notes state one total that passes in full');
     const statedTotal = Number(totalMatch[1]);
     const listed = new Map(
-      [...section.matchAll(/`tests\/([^`]+\.test\.js)`: (\d+) tests/g)]
+      [...section.matchAll(/`tests\/([^`]+\.test\.(?:js|cjs|mjs))`: (\d+) tests?/g)]
         .map((match) => [match[1], Number(match[2])])
     );
     const self = path.basename(__filename);
-    const files = fs.readdirSync(__dirname).filter((name) => name.endsWith('.test.js')).sort();
+    const files = fs.readdirSync(__dirname).filter((name) => /\.test\.(?:js|cjs|mjs)$/.test(name)).sort();
     assert.deepEqual([...listed.keys()].sort(), files, 'every test file appears in the notes');
     const actual = files.map((file) => [
       file,

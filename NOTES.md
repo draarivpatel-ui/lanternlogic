@@ -57,7 +57,7 @@ performed in this build; the folder is a plain static site ready for GitHub Page
 
 ## Exact real test counts
 
-`npm test` runs 408 tests, 408 pass, 0 fail, under 5 seconds on this machine (the
+`npm test` runs 409 tests, 409 pass, 0 fail, under 5 seconds on this machine (the
 count guard re-runs each file once, see below). Well inside the 30 second budget.
 No network access anywhere.
 
@@ -91,8 +91,11 @@ No network access anywhere.
   normalization including prototype pollution keys, CSV formula defusing, digest
   parity and tamper detection across all three export formats, and the in page self
   test list itself.
+- `tests/static-integrity.test.cjs`: 1 test covering duplicate ids, aria reference
+  integrity, local asset existence, offline runtime with no CDN dependency, print
+  rules, and keyboard focus visibility rules.
 
-The suites contain 459 written assert call sites; because many run inside loops over
+The suites contain 468 written assert call sites; because many run inside loops over
 all twelve levels and all inside cells, the runtime count is several times higher.
 
 `scripts/dom-smoke.js` adds 62 wiring checks outside the default suite, including the
@@ -140,7 +143,7 @@ honesty harness audits the repo clean at 0 violations.
   rules, grades four carving strategies through the real engine, and exports a
   SHA-256 stamped proof brief as JSON, CSV, or Markdown.
 - Small, testable, honest: a zero dependency static page where the pure engine runs
-  unchanged in node:test, 407 tests plus 62 DOM smoke checks and a 56 check headless
+  unchanged in node:test, 409 tests plus 62 DOM smoke checks and a 56 check headless
   Chromium audit over the game flow and the lab.
 
 ## The short version
@@ -173,8 +176,9 @@ the SVG chart groups only took pointer events over painted bars (a full column
 hit rect now catches every click), and Jump to Level left the page scrolled at
 the lab (it now scrolls back to the top).
 
-Honest counts after the pass: 400 node tests, 62 DOM smoke checks, 56 Chromium
-audit checks at two viewports, all green. The audit used a throwaway headless
+Historical counts after that pass were 400 node tests, 62 DOM smoke checks, and 56
+Chromium audit checks at two viewports, all green. Current counts are in Exact real
+test counts above. The audit used a throwaway headless
 profile on ephemeral ports and left no processes or scratch behind.
 
 ## Refinement Pass 2026-10-24

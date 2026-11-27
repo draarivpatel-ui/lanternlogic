@@ -433,15 +433,19 @@
   }
 
   /* Deterministic JSON: sorted object keys, undefined becomes null. */
-  function stableStringify(value) {
+  const STABLE_MAX_DEPTH = 64;
+
+  function stableStringify(value, depth) {
+    const level = depth || 0;
+    if (level > STABLE_MAX_DEPTH) throw new TypeError('stableStringify: input is too deeply nested');
     if (value === undefined) return 'null';
     if (value === null || typeof value !== 'object') return JSON.stringify(value);
     if (Array.isArray(value)) {
-      return '[' + value.map(stableStringify).join(',') + ']';
+      return '[' + value.map((entry) => stableStringify(entry, level + 1)).join(',') + ']';
     }
     const keys = Object.keys(value).sort();
     const parts = [];
-    for (const k of keys) parts.push(JSON.stringify(k) + ':' + stableStringify(value[k]));
+    for (const k of keys) parts.push(JSON.stringify(k) + ':' + stableStringify(value[k], level + 1));
     return '{' + parts.join(',') + '}';
   }
 
@@ -551,7 +555,12 @@
     for (const k of Object.keys(payload)) {
       if (k !== 'sha256') clone[k] = payload[k];
     }
-    const digest = sha256(stableStringify(clone));
+    let digest;
+    try {
+      digest = sha256(stableStringify(clone));
+    } catch (err) {
+      return { ok: false, reason: err && err.message ? err.message : 'payload cannot be canonicalized' };
+    }
     if (digest === payload.sha256) return { ok: true, digest: digest };
     return { ok: false, reason: 'digest mismatch', expected: payload.sha256, actual: digest };
   }
