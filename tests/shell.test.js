@@ -51,6 +51,12 @@ test('the stylesheet is token led and motion aware', () => {
 test('the test command runs node:test with no dependencies', () => {
   assert.equal(typeof pkg.scripts.test, 'string');
   assert.match(pkg.scripts.test, /node --test/);
+  assert.doesNotMatch(pkg.scripts.test, /(?:^|\s)tests\/(?:\s|$)/, 'a bare tests directory is not portable across node:test versions');
+  const files = fs.readdirSync(path.join(ROOT, 'tests')).filter((name) => /\.test\.(?:js|cjs|mjs)$/.test(name));
+  assert.ok(files.length > 0, 'test files exist');
+  for (const file of files) {
+    assert.ok(pkg.scripts.test.includes('tests/' + file), 'test command names tests/' + file + ' explicitly');
+  }
   assert.equal(pkg.dependencies, undefined, 'zero runtime dependencies');
   assert.equal(pkg.devDependencies, undefined, 'zero dev dependencies');
 });
