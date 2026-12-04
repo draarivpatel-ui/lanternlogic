@@ -57,7 +57,7 @@ performed in this build; the folder is a plain static site ready for GitHub Page
 
 ## Exact real test counts
 
-`npm test` runs 409 tests, 409 pass, 0 fail, under 5 seconds on this machine (the
+`npm test` runs 412 tests, 412 pass, 0 fail, under 5 seconds on this machine (the
 count guard re-runs each file once, see below). Well inside the 30 second budget.
 No network access anywhere.
 
@@ -78,6 +78,10 @@ No network access anywhere.
   count guard, and four real WCAG contrast ratios computed from the parsed tokens,
   15.72 for body ink on the sky, 9.96 for soft text, 9.05 for accent text, and 8.45
   for button labels on lantern orange.
+- `tests/social-preview.test.js`: 3 tests on the social preview card: the absolute
+  first-party image URL in the Open Graph and Twitter tags, the large image card
+  type, the 1200 by 630 PNG header of `video/social-card.png`, and that the image
+  is tracked by git.
 - `tests/deep-regression.test.js`: 6 tests on boundary cases with custom levels and
   hostile proof payloads: a peek that still costs points at the score cap, proof cache
   keys that cannot collide across levels sharing an id, foreign or wrong-version proofs
