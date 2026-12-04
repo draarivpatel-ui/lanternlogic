@@ -84,6 +84,9 @@
     btnEndLevels: $('btn-end-levels'),
     btnEndAgain: $('btn-end-again'),
     btnLab: $('btn-lab'),
+    btnJudgeDemo: $('btn-judge-demo'),
+    judgeDemoProgress: $('judge-demo-progress'),
+    judgeDemoOutput: $('judge-demo-output'),
     labSection: $('lab-section'),
     labLevelRows: $('lab-level-rows'),
     labBudgetChart: $('lab-budget-chart'),
@@ -1511,8 +1514,114 @@
     }
   }
 
+  /* One-click judge demo. The scenario uses the same pure engine entry
+   * points as play: applyCarve enforces the mirror, stem, and budget rules,
+   * and scoreCarve computes every reported metric. */
+
+  const JUDGE_DEMO_LEVEL_ID = 12;
+  const JUDGE_DEMO_STEP_MS = 2100;
+  let judgeDemoRun = 0;
+
+  function setJudgeDemoOutput(message) {
+    if (dom.judgeDemoOutput) dom.judgeDemoOutput.textContent = message;
+  }
+
+  function resetJudgeDemoButton() {
+    if (!dom.btnJudgeDemo) return;
+    dom.btnJudgeDemo.disabled = false;
+    dom.btnJudgeDemo.textContent = 'Run 30s Judge Demo';
+  }
+
+  function judgeDemoActions(level) {
+    const cells = [];
+    for (const k of level.target) cells.push(L.unkey(k));
+    cells.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+    const covered = new Set();
+    const actions = [];
+    for (const pair of cells) {
+      const k = L.key(pair[0], pair[1]);
+      if (covered.has(k)) continue;
+      actions.push(pair);
+      covered.add(k);
+      if (level.mirror) covered.add(L.twinKey(k));
+    }
+    return actions;
+  }
+
+  function runJudgeDemo() {
+    if (!dom.btnJudgeDemo || !dom.judgeDemoProgress) return;
+    const level = LEVELS.find((entry) => entry.id === JUDGE_DEMO_LEVEL_ID) || LEVELS[LEVELS.length - 1];
+    if (!level) {
+      setJudgeDemoOutput('Demo unavailable: no levels are loaded.');
+      return;
+    }
+    const actions = judgeDemoActions(level);
+    if (actions.length === 0) {
+      setJudgeDemoOutput('Demo unavailable: the final level or its target cells are missing.');
+      return;
+    }
+
+    const runId = ++judgeDemoRun;
+    const state = L.createGameState(level);
+    const started = performance.now();
+    let index = 0;
+    let accepted = 0;
+    let refused = 0;
+
+    dom.btnJudgeDemo.disabled = true;
+    dom.btnJudgeDemo.textContent = 'Demo running';
+    dom.judgeDemoProgress.max = actions.length;
+    dom.judgeDemoProgress.value = 0;
+    setJudgeDemoOutput('Demo running on Level 12, ' + level.name + '. The engine is enforcing mirror pairs, the stem zone, and the cut budget.');
+
+    const finish = () => {
+      const elapsed = (performance.now() - started) / 1000;
+      const timeLeft = Math.max(0, level.time - elapsed);
+      const score = L.scoreCarve(level, state.carved, { timeLeft: timeLeft, peeks: 0 });
+      const solved = [...level.target].every((k) => state.carved.has(k));
+      const constraints = [];
+      if (level.mirror) constraints.push('mirror pairs held');
+      if (level.maxCarved != null) constraints.push('cut budget ' + state.carved.size + ' of ' + level.maxCarved);
+      if (level.stemSafe.size > 0) constraints.push(level.stemSafe.size + ' stem cells uncarved');
+      dom.judgeDemoProgress.value = index;
+      setJudgeDemoOutput((solved ? 'Verified: ' : 'Incomplete: ')
+        + score.total + ' of 100, grade ' + score.grade
+        + ', shape ' + score.shape + ', symmetry ' + score.symmetry
+        + ', shell saved ' + score.wasteScore + ', time bonus +' + score.timeBonus
+        + '. ' + accepted + ' cuts accepted, ' + refused + ' refused, '
+        + state.carved.size + ' cells carved in ' + elapsed.toFixed(1) + ' seconds. Verdict: '
+        + score.verdict + ' Constraints exercised: ' + constraints.join(', ') + '.');
+      resetJudgeDemoButton();
+    };
+
+    const step = () => {
+      if (runId !== judgeDemoRun) return;
+      if (index >= actions.length) {
+        finish();
+        return;
+      }
+      const pair = actions[index];
+      const result = L.applyCarve(state, level, pair[0], pair[1]);
+      if (result.ok) accepted += 1;
+      else refused += 1;
+      index += 1;
+      dom.judgeDemoProgress.value = index;
+      setJudgeDemoOutput('Cut ' + index + ' of ' + actions.length
+        + (result.ok ? ' accepted' : ' refused as ' + result.reason)
+        + '; ' + state.carved.size + ' cells glowing.');
+      if (!result.ok) {
+        window.setTimeout(finish, 500);
+        return;
+      }
+      window.setTimeout(step, index === actions.length ? 700 : JUDGE_DEMO_STEP_MS);
+    };
+
+    window.setTimeout(step, 500);
+  }
+
   /* Wiring. */
 
+  if (dom.btnJudgeDemo) dom.btnJudgeDemo.addEventListener('click', runJudgeDemo);
   dom.btnStart.addEventListener('click', () => startLevel(Math.min(progress.unlocked, 12)));
   dom.btnLevels.addEventListener('click', () => {
     renderLevels();

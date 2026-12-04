@@ -14,17 +14,18 @@ A cozy pumpkin-carving puzzle where every visitor's wish becomes a test of shape
 - The scoring engine weighs shape match, symmetry, saved shell, time bonus, and peek cost, then reports a grade and verdict through the Lantern Report.
 - Keyboard, mouse, and touch play use the same deterministic carving engine.
 - The Solvability and Symmetry Lab proves every level beatable through the real carving rules, compares four carving strategies, and exports SHA-256 stamped proof briefs.
+- A 1-click `Run 30s Judge Demo` button solves the final mirror, stem, and budget level through real engine carve calls while an accessible live proof card reports computed metrics and the verdict.
 - The game is a zero-dependency static page. Its art is drawn in code on canvas, and the committed demo video is available at `video/demo.mp4`.
 
 ## 60-second judge demo script
 
-1. **0 to 8 seconds:** Open the live demo. On the title screen, point to `Start Carving`, `Choose a Level`, `Solvability Lab`, and the `How To Play` disclosure.
-2. **8 to 18 seconds:** Click `Solvability Lab`. The `Twelve Level Solvability` table lists target cells, minimum cuts, budgets, headroom, stem status, and best score; the chart compares minimum cuts with budget.
-3. **18 to 28 seconds:** Click strategy buttons such as `Exact Optimal` and `Noisy Overcarve`. The strategy table and grid diff blueprint update. Point to the SHA-256 digest in `Audited Proof Brief`.
-4. **28 to 34 seconds:** Click `Verify` and the status begins `Verified. The payload matches SHA-256`. Click `Tamper Demo` to show the digest failure message, then `Run Self Tests` to show the lab pass count.
-5. **34 to 40 seconds:** Click `Jump to Level`. The game opens Level 1, `First Spark`, with the ghost visitor, the wish text, the timer, and the `Free carving` constraint.
-6. **40 to 52 seconds:** Use the arrow keys and space, or tap the pumpkin grid, to carve several cells. Click `Peek` once; the live message says the wish shows for a moment and costs 5 points. Click `Undo` or `Reset` if desired.
-7. **52 to 60 seconds:** Click `Light It`. The `Lantern Report` shows total score, grade, Shape Match, Symmetry, Shell Saved, Time Bonus, Peek Cost, and a verdict, with `Next Level`, `Carve Again`, and `All Levels` available.
+1. **0 to 6 seconds:** Open the live demo. Read the one-sentence problem statement above the fold, then click `Run 30s Judge Demo` once.
+2. **6 to 30 seconds:** Watch the live proof card carve Level 12, `The Great Lantern`. Every accepted cut is a real `applyCarve` call, so mirror pairing, the protected stem, and the 26-cell budget are enforced by the game engine.
+3. **30 to 36 seconds:** The proof card reports the computed score, grade, shape, symmetry, shell saved, time bonus, accepted cuts, elapsed time, constraints, and deterministic verdict.
+4. **36 to 43 seconds:** Click `Solvability Lab`. The `Twelve Level Solvability` table lists target cells, minimum cuts, budgets, headroom, stem status, and best score; point to the SHA-256 digest in `Audited Proof Brief`.
+5. **43 to 49 seconds:** Click `Verify` and the status begins `Verified. The payload matches SHA-256`. Click `Tamper Demo` to show the digest failure message.
+6. **49 to 54 seconds:** Click `Jump to Level`. The game opens Level 1, `First Spark`, with the ghost visitor, the wish text, the timer, and the `Free carving` constraint.
+7. **54 to 60 seconds:** Carve two cells with the arrow keys and space or a tap, then click `Light It`. The `Lantern Report` shows total score, grade, Shape Match, Symmetry, Shell Saved, Time Bonus, Peek Cost, and a verdict.
 
 ## Evidence and limits
 
