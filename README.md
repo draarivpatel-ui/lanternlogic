@@ -7,11 +7,17 @@ from the compost heap.
 
 Built for the Pumpkin Playground hackathon by Aariv Patel.
 
+**Live demo:** [https://aariv.xyz/lanternlogic/](https://aariv.xyz/lanternlogic/) - play the complete static game in the browser.
+
 ## Play
 
 Open `index.html` in any modern browser. That is the whole install. The page is a
 static single page app with zero dependencies and no build step, so it also works
 straight from GitHub Pages.
+
+## Demo media
+
+[Watch the demo video](video/demo.mp4). It is the committed gameplay capture used for submission review. The [social preview image](video/social-card.png) is drawn in code and used only for link metadata. The [Devpost submission guide](DEVPOST_SUBMISSION.md) includes a 60-second judge script.
 
 ## How it plays
 
@@ -29,6 +35,10 @@ the title screen). It proves every level beatable inside its own rules, grades
 four carving strategies through the real engine, draws the budget versus minimum
 cut chart and a grid diff blueprint, and exports a SHA-256 stamped proof brief
 as JSON, CSV, or Markdown. A `#ll=` hash in the URL bookmarks the lab state.
+
+## AI assistance disclosure
+
+AI tools assisted with drafting, implementation, and review. Aariv Patel directed the design, checked the outputs, and remains responsible for the repository. Automated playtesting and audits are bounded evidence, not a claim of human playtesting, perfect accessibility, or real-world outcomes.
 
 ## Test
 
